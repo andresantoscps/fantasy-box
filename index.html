@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#123010">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Rapina Fantasy Box</title>
+<link rel="icon" id="favicon">
+<link rel="apple-touch-icon" id="touchicon">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#0c1a0a; --bg2:#10240d; --card:#163014; --card2:#1c3b19; --line:#2a4d25;
+  --green:#2f6b22; --green2:#3f8a2e; --gold:#e3a93b; --gold2:#f5c766; --brown:#8a5a2b;
+  --text:#f4f2ea; --muted:#a6b8a0; --red:#e2584d; --blue:#4fa3e0;
+  --r:16px; --nav:68px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:15px}
+body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+h1,h2,h3,.num,.brand{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:.3px}
+h2{font-size:24px;margin:4px 0 12px;text-transform:uppercase}
+h3{font-size:19px;margin:0 0 8px;text-transform:uppercase}
+a{color:var(--gold2)}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+header.top{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#1d4a16,#123010);border-bottom:2px solid var(--gold);padding:calc(env(safe-area-inset-top) + 8px) 14px 10px}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{width:46px;height:46px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
+.brand{font-size:21px;font-weight:800;text-transform:uppercase;line-height:1}
+.brand small{display:block;font-family:Inter;font-size:11px;font-weight:600;color:var(--gold2);letter-spacing:1.5px}
+.top .sp{flex:1}
+@media(max-width:420px){.brand{font-size:17px}.brand small{font-size:9px;letter-spacing:1px}.top img{width:40px;height:40px}}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:12px;font-weight:600;white-space:nowrap}
+.pill.gold{background:var(--gold);color:#1b1305;border-color:var(--gold)}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:30;background:#0a1708;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav.bottom .in{display:flex;max-width:760px;width:100%}
+nav.bottom a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:var(--nav);color:var(--muted);text-decoration:none;font-size:11px;font-weight:600}
+nav.bottom a svg{width:24px;height:24px}
+nav.bottom a.on{color:var(--gold2)}
+nav.bottom a.on svg{filter:drop-shadow(0 0 6px rgba(227,169,59,.5))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.card.hero{background:linear-gradient(135deg,#25561c,#14310f 60%);border-color:#3b6e2f;position:relative;overflow:hidden}
+.card.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(227,169,59,.25),transparent 70%)}
+.muted{color:var(--muted)} .small{font-size:12px} .gold{color:var(--gold2)} .red{color:var(--red)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrapf{flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:520px){.grid2.stack{grid-template-columns:1fr}}
+.stat{background:rgba(0,0,0,.2);border-radius:12px;padding:10px;text-align:center}
+.stat .num{font-size:28px;font-weight:800;color:var(--gold2);line-height:1}
+.stat .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-top:4px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 16px;background:var(--gold);color:#1b1305;cursor:pointer;text-transform:uppercase;letter-spacing:.4px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button.sec,.btn.sec{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+button.danger{background:var(--red);color:#fff}
+button.sm{padding:7px 11px;font-size:11px;border-radius:9px}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.block{width:100%}
+input,select,textarea{font:inherit;color:var(--text);background:#0e200c;border:1px solid var(--line);border-radius:11px;padding:10px 12px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{min-height:110px;font-family:ui-monospace,monospace;font-size:12px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin:10px 0 5px;text-transform:uppercase;letter-spacing:.5px}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:7px 13px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;text-transform:uppercase}
+.chip.on{background:var(--gold);color:#1b1305;border-color:var(--gold)}
+.tabs{display:flex;background:#0e200c;border-radius:12px;padding:4px;gap:4px;margin-bottom:12px;overflow-x:auto}
+.tabs button{flex:1;background:transparent;color:var(--muted);padding:9px 8px;font-size:12px;white-space:nowrap}
+.tabs button.on{background:var(--green2);color:#fff}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:10px 0}
+.filters select,.filters input{padding:8px 10px;font-size:13px}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 12px;cursor:pointer}
+.item.me{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.pos{font-family:"Barlow Condensed";font-weight:800;font-size:22px;width:34px;text-align:center;color:var(--muted)}
+.pos.p1{color:#ffd34d}.pos.p2{color:#d7dde3}.pos.p3{color:#d48a4a}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--green2),var(--brown));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;flex:none;border:2px solid rgba(255,255,255,.15)}
+.av.lg{width:64px;height:64px;font-size:22px}
+.grow{flex:1;min-width:0}
+.name{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.right{text-align:right}
+.big{font-family:"Barlow Condensed";font-weight:800;font-size:21px}
+.tag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin-left:4px;vertical-align:middle}
+.tag.rx{background:#4a2f10;color:var(--gold2)} .tag.ok{background:#1f4d1a;color:#9fe08c} .tag.warn{background:#4d3a12;color:#f5c766} .tag.bad{background:#4d1a1a;color:#ff9c94}
+.bar{height:8px;background:#0e200c;border-radius:99px;overflow:hidden}
+.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--green2),var(--gold));border-radius:99px}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+.field{background:linear-gradient(180deg,#1f5a18,#16420f);border:2px solid #2d7322;border-radius:18px;padding:18px 10px;position:relative;overflow:hidden}
+.field:before{content:"";position:absolute;inset:12px;border:2px solid rgba(255,255,255,.12);border-radius:12px}
+.slots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:relative}
+.slot{text-align:center;cursor:pointer}
+.slot .av{margin:0 auto;width:54px;height:54px;font-size:17px;position:relative}
+.slot .av.empty{background:rgba(0,0,0,.25);border:2px dashed rgba(255,255,255,.35);color:rgba(255,255,255,.6);font-size:24px}
+.slot .cap{position:absolute;right:-4px;top:-4px;background:var(--gold);color:#1b1305;width:20px;height:20px;border-radius:50%;font-size:11px;display:flex;align-items:center;justify-content:center;font-weight:800;border:2px solid #16420f}
+.slot .nm{font-size:11px;font-weight:700;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot .pt{font-size:11px;color:var(--gold2);font-weight:700}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;width:100%;max-width:760px;max-height:88vh;overflow:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet .grab{width:44px;height:5px;background:var(--line);border-radius:9px;margin:0 auto 12px}
+#toast{position:fixed;left:50%;bottom:calc(var(--nav) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#f4f2ea;color:#111;padding:11px 16px;border-radius:12px;font-weight:600;font-size:13px;z-index:60;display:none;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#toast.err{background:var(--red);color:#fff}
+.login-hero{text-align:center;padding:24px 0 10px}
+.login-hero img{width:130px;height:130px;border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 40px rgba(227,169,59,.3)}
+.paywall{border:1px dashed var(--gold);background:rgba(227,169,59,.07)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--muted);font-size:11px;text-transform:uppercase}
+.splitbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px}
+.splitbar .l{width:92px;color:var(--muted)} .splitbar .bar{flex:1} .splitbar .v{width:58px;text-align:right;font-weight:700}
+.hr{height:1px;background:var(--line);margin:12px 0}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <img id="logo" alt="Rapina" data-logo>
+    <div class="brand"><span id="appName">Rapina Fantasy Box</span><small>CrossFit · Hyrox · Murph</small></div>
+    <div class="sp"></div>
+    <div id="topRight"></div>
+  </div>
+</header>
+
+<main class="wrap" id="view"><div class="empty"><span class="spin"></span></div></main>
+
+<nav class="bottom"><div class="in" id="nav"></div></nav>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="sheet"><div class="grab"></div><div id="modalBody"></div></div></div>
+<div id="toast"></div>
+
+<script>
+const LOGO = "data:image/jpeg;base64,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";
+function paintLogo(){ document.querySelectorAll("img[data-logo]").forEach(i=>{ if(!i.src) i.src=LOGO; }); }
+document.getElementById("favicon").href=LOGO; document.getElementById("touchicon").href=LOGO;
+new MutationObserver(paintLogo).observe(document.body,{childList:true,subtree:true}); paintLogo();
+const SUPABASE_URL = "https://eunftuqqeadznmjrakwz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_buesGkyrstUJ2WcT1p8jLA_DPvm-NW2";
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ---------- estado ---------- */
+const S = { session:null, user:null, me:null, sub:null, isAdmin:false, settings:{}, gyms:[], events:[], segments:{}, cache:{} };
+const R = { event:null, tab:'atletas', q:'', div:'', sex:'', age:'', gym:'', vest:'', seg:null };
+const F = { event:null, picks:[], captain:null, name:'' };
+const A = { tab:'resultados', event:null };
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const initials = n => String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
+function fmt(sec){ if(sec==null||isNaN(sec)) return '—'; sec=Math.round(sec); const h=Math.floor(sec/3600), m=Math.floor(sec%3600/60), s=sec%60;
+  return h ? `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `${m}:${String(s).padStart(2,'0')}`; }
+function parseTime(t){ t=String(t||'').trim().replace(',', '.'); if(!t) return null; const p=t.split(':').map(Number); if(p.some(isNaN)) return null;
+  let s=0; for(const x of p) s=s*60+x; return Math.round(s) || null; }
+const fdate = d => d ? new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'}) : '';
+const fdt = d => d ? new Date(d).toLocaleDateString('pt-BR') : '—';
+function toast(msg, err){ const t=$('#toast'); t.textContent=msg; t.className=err?'err':''; t.style.display='block'; clearTimeout(t._h); t._h=setTimeout(()=>t.style.display='none', 3200); }
+function openModal(html){ $('#modalBody').innerHTML=html; $('#modal').classList.add('on'); }
+function closeModal(){ $('#modal').classList.remove('on'); }
+const gymName = id => (S.gyms.find(g=>g.id===id)||{}).name || 'Sem CT';
+const evById = id => S.events.find(e=>e.id===id);
+const kindLabel = k => ({murph:'Murph',hyrox:'Hyrox',wod:'WOD',competicao:'Competição'})[k]||k;
+function subActive(){ if(S.isAdmin) return true; const s=S.sub; if(!s) return false; const now=new Date();
+  if(s.status==='active') return !s.current_period_end || new Date(s.current_period_end)>=now;
+  if(s.status==='trial') return new Date(s.trial_ends_at)>=now; return false; }
+function subLabel(){ const s=S.sub; if(S.isAdmin) return ['Admin','ok']; if(!s) return ['Sem assinatura','bad'];
+  const now=new Date();
+  if(s.status==='trial') return new Date(s.trial_ends_at)>=now ? [`Teste grátis até ${fdt(s.trial_ends_at)}`,'warn'] : ['Teste encerrado','bad'];
+  if(s.status==='active') return (!s.current_period_end||new Date(s.current_period_end)>=now) ? [`Ativa até ${fdt(s.current_period_end)}`,'ok'] : ['Vencida','bad'];
+  return [s.status==='canceled'?'Cancelada':'Pendente','bad']; }
+async function q(promise){ const {data,error}=await promise; if(error){ console.error(error); toast(error.message,true); throw error; } return data; }
+
+const ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1z"/></svg>',
+  rank:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0zM17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>',
+  team:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0113 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14a5 5 0 016 5"/></svg>',
+  goal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/></svg>',
+  admin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
+};
+
+/* ---------- carga base ---------- */
+async function loadBase(){
+  const [st, gy, ev, sg] = await Promise.all([
+    sb.from('app_settings').select('*'),
+    sb.from('gyms').select('*').order('name'),
+    sb.from('events').select('*').order('event_date',{ascending:false}),
+    sb.from('event_segments').select('*').order('position')
+  ]);
+  S.settings = Object.fromEntries((st.data||[]).map(r=>[r.key,r.value]));
+  S.gyms = gy.data||[]; S.events = ev.data||[];
+  S.segments = {}; (sg.data||[]).forEach(s=>{ (S.segments[s.event_id] ||= []).push(s); });
+  if(S.settings.app_name){ $('#appName').textContent=S.settings.app_name; document.title=S.settings.app_name; }
+}
+async function loadMe(){
+  const { data:{ session } } = await sb.auth.getSession();
+  S.session=session; S.user=session?.user||null; S.me=null; S.sub=null; S.isAdmin=false;
+  if(!S.user) return;
+  const [me, sub, adm] = await Promise.all([
+    sb.from('athletes').select('*').eq('user_id', S.user.id).maybeSingle(),
+    sb.from('subscriptions').select('*').eq('user_id', S.user.id).maybeSingle(),
+    sb.from('app_admins').select('user_id').eq('user_id', S.user.id).maybeSingle()
+  ]);
+  S.me=me.data; S.sub=sub.data; S.isAdmin=!!adm.data;
+}
+async function eventResults(eventId, force){
+  if(!force && S.cache['r'+eventId]) return S.cache['r'+eventId];
+  const [rs, sp] = await Promise.all([
+    sb.from('v_results').select('*').eq('event_id', eventId),
+    sb.from('v_splits').select('*').eq('event_id', eventId)
+  ]);
+  const splits = {}; (sp.data||[]).forEach(s=>{ (splits[s.result_id] ||= {})[s.segment_id]=s; });
+  const out = { results: rs.data||[], splits, splitList: sp.data||[] };
+  S.cache['r'+eventId]=out; return out;
+}
+async function seasonRanking(force){
+  if(!force && S.cache.season) return S.cache.season;
+  const {data} = await sb.rpc('season_ranking'); S.cache.season = data||[]; return S.cache.season;
+}
+
+/* ---------- navegação ---------- */
+function renderNav(){
+  const cur = (location.hash||'#home').slice(1).split('/')[0];
+  const items = [['home','Início'],['rank','Rankings'],['team','Fantasy'],['goal','Metas'],['user', S.user?'Perfil':'Entrar']];
+  if(S.isAdmin) items.push(['admin','Admin']);
+  $('#nav').innerHTML = items.map(([k,l])=>`<a href="#${k}" class="${cur===k?'on':''}">${ICON[k]}<span>${l}</span></a>`).join('');
+  const [lbl,cls] = subLabel();
+  $('#topRight').innerHTML = S.user
+    ? `<a href="#user" class="pill ${cls==='ok'?'gold':''}" style="text-decoration:none;color:inherit">${S.isAdmin?'ADMIN':(subActive()?'PRO':'GRÁTIS')}</a>`
+    : `<a href="#user" class="pill gold" style="text-decoration:none">Entrar</a>`;
+}
+async function route(){
+  closeModal();
+  const h = (location.hash||'#home').slice(1).split('/')[0];
+  renderNav(); window.scrollTo(0,0);
+  const v = $('#view');
+  try{
+    if(h==='rank') await viewRanking();
+    else if(h==='team') await viewFantasy();
+    else if(h==='goal') await viewGoals();
+    else if(h==='user') await (S.user ? viewProfile() : viewLogin());
+    else if(h==='admin' && S.isAdmin) await viewAdmin();
+    else await viewHome();
+  }catch(e){ console.error(e); v.innerHTML=`<div class="card"><b>Ops.</b> <span class="muted">${esc(e.message||e)}</span></div>`; }
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- INÍCIO ---------- */
+async function viewHome(){
+  const v=$('#view');
+  const next = S.events.filter(e=>e.status!=='finished').sort((a,b)=>(a.event_date||'').localeCompare(b.event_date||''))[0];
+  const last = S.events.find(e=>e.status==='finished');
+  let podium='';
+  if(last){
+    const {results} = await eventResults(last.id);
+    const top = (sex)=> results.filter(r=>r.sex===sex && r.division===last.divisions[0]).sort((a,b)=>a.total_seconds-b.total_seconds).slice(0,3);
+    const col=(sex,lbl)=>`<div><div class="small muted" style="margin-bottom:6px">${lbl} · ${esc(last.divisions[0])}</div>${top(sex).map((r,i)=>`
+      <div class="row" style="margin:6px 0" onclick="athleteModal('${r.athlete_id}')"><div class="pos p${i+1}" style="width:22px;font-size:18px">${i+1}</div>
+      <div class="grow"><div class="name small">${esc(r.full_name)}</div><div class="sub">${esc(r.gym_name||'')}</div></div><b class="num">${fmt(r.total_seconds)}</b></div>`).join('')||'<div class="muted small">—</div>'}</div>`;
+    podium = `<div class="card"><div class="row between"><h3>Pódio · ${esc(last.name)}</h3><a href="#rank" class="small">ver tudo</a></div>
+      <div class="grid2 stack">${col('M','Masculino')}${col('F','Feminino')}</div></div>`;
+  }
+  const {data:chs} = await sb.from('challenges').select('*').gte('ends_on', new Date().toISOString().slice(0,10)).order('ends_on').limit(3);
+  const meCard = S.user ? `<div class="card"><div class="row"><div class="av lg">${initials(S.me?.full_name)}</div>
+      <div class="grow"><div class="name" style="font-size:18px">${esc(S.me?.full_name||'')}</div><div class="sub">${esc(gymName(S.me?.gym_id))}</div>
+      <div style="margin-top:6px"><span class="tag ${subLabel()[1]}">${esc(subLabel()[0])}</span></div></div></div></div>`
+    : `<div class="card paywall"><h3>Entre no jogo</h3><p class="muted" style="margin:0 0 12px">Crie sua conta no seu CT, monte seu time fantasy, registre metas e dispute desafios. ${esc(S.settings.trial_days||7)} dias grátis, depois R$ ${esc(S.settings.price||'4,99')}/mês.</p><a class="btn" href="#user">Criar conta</a></div>`;
+  v.innerHTML = `
+    ${next?`<div class="card hero"><div class="small gold" style="font-weight:700;letter-spacing:1px">PRÓXIMO EVENTO · ${esc(kindLabel(next.kind).toUpperCase())}</div>
+      <h2 style="margin:4px 0 2px;font-size:30px">${esc(next.name)}</h2>
+      <div class="muted small">${fdate(next.event_date)}${next.location?' · '+esc(next.location):''}</div>
+      <p class="small" style="margin:10px 0 12px;max-width:520px">${esc(next.description||'')}</p>
+      <div class="row wrapf">${next.fantasy_open?'<a class="btn" href="#team">Escalar meu time</a>':'<span class="tag warn">Mercado fechado</span>'}<a class="btn sec" href="#rank">Rankings</a></div></div>`:''}
+    ${meCard}
+    ${podium}
+    <div class="card"><div class="row between"><h3>Desafios ativos</h3><a href="#goal" class="small">participar</a></div>
+      ${(chs||[]).map(c=>`<div class="row" style="margin:8px 0"><div class="av" style="background:var(--brown)">🔥</div><div class="grow"><div class="name small">${esc(c.title)}</div><div class="sub">até ${fdate(c.ends_on)} · ${c.gym_id?esc(gymName(c.gym_id)):'Todos os CTs'}</div></div><span class="pill">+${c.points} pts</span></div>`).join('')||'<div class="muted small">Nenhum desafio ativo.</div>'}
+    </div>
+    <div class="card"><h3>Como pontua</h3><div class="small muted" style="line-height:1.6">
+      Em cada evento, o mais rápido da categoria (divisão + sexo) faz <b class="gold">1000 pts</b>; os demais fazem 1000 × (melhor tempo ÷ seu tempo). Divisões abaixo da principal (ex.: Scaled) valem 80%.
+      No <b>Fantasy</b> você escala 5 atletas de qualquer CT (máx. 3 do mesmo) e o capitão pontua em dobro. Na <b>Temporada</b> somam também desafios validados (+pts do desafio) e metas batidas (+20 cada).</div></div>`;
+}
+
+/* ---------- RANKINGS ---------- */
+function rankEvents(){ return S.events.filter(e=>e.status!=='upcoming' || S.isAdmin); }
+async function viewRanking(){
+  const evs = S.events;
+  if(!R.event){ const withRes = S.events.find(e=>e.status==='finished') || S.events[0]; R.event = withRes?.id; }
+  const ev = evById(R.event);
+  if(ev && R.div==='' && !R._divSet){ R.div = ev.divisions[0]; R._divSet = true; }
+  const v=$('#view');
+  v.innerHTML = `
+    <h2>Rankings</h2>
+    <select id="rEv">${evs.map(e=>`<option value="${e.id}" ${e.id===R.event?'selected':''}>${esc(e.name)} · ${fdate(e.event_date)}</option>`).join('')}</select>
+    <div class="tabs" style="margin-top:10px">${[['atletas','Atletas'],['cts','CTs'],['exercicio','Por exercício'],['temporada','Temporada']].map(([k,l])=>`<button class="${R.tab===k?'on':''}" onclick="R.tab='${k}';viewRanking()">${l}</button>`).join('')}</div>
+    <input id="rQ" placeholder="🔎 Buscar atleta ou CT pelo nome" value="${esc(R.q)}">
+    <div class="filters">
+      ${R.tab!=='temporada'?`<select id="rDiv"><option value="">Todas divisões</option>${(ev?.divisions||[]).map(d=>`<option ${R.div===d?'selected':''}>${esc(d)}</option>`).join('')}</select>`:''}
+      <select id="rSex"><option value="">Masc. + Fem.</option><option value="M" ${R.sex==='M'?'selected':''}>Masculino</option><option value="F" ${R.sex==='F'?'selected':''}>Feminino</option></select>
+      ${R.tab!=='temporada'?`<select id="rAge"><option value="">Todas idades</option>${['18-34','35-44','45+'].map(a=>`<option ${R.age===a?'selected':''}>${a}</option>`).join('')}</select>`:''}
+      ${R.tab!=='cts'?`<select id="rGym"><option value="">Todos os CTs</option>${S.gyms.map(g=>`<option value="${g.id}" ${R.gym===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select>`:''}
+      ${R.tab!=='temporada' && ev?.kind==='murph'?`<select id="rVest"><option value="">Com e sem colete</option><option value="1" ${R.vest==='1'?'selected':''}>Com colete (peso RX)</option><option value="0" ${R.vest==='0'?'selected':''}>Sem colete / abaixo RX</option></select>`:''}
+    </div>
+    <div id="rOut"><div class="empty"><span class="spin"></span></div></div>`;
+  $('#rEv').onchange = e=>{ R.event=e.target.value; R.seg=null; R._divSet=false; R.div=''; viewRanking(); };
+  const bind=(id,key)=>{ const el=$(id); if(el) el.onchange=e=>{ R[key]=e.target.value; drawRanking(); }; };
+  bind('#rDiv','div'); bind('#rSex','sex'); bind('#rAge','age'); bind('#rGym','gym'); bind('#rVest','vest');
+  $('#rQ').oninput = e=>{ R.q=e.target.value; clearTimeout(R._t); R._t=setTimeout(drawRanking,150); };
+  await drawRanking();
+}
+function applyFilters(rows){
+  const nq = norm(R.q);
+  return rows.filter(r=>
+    (!R.div || r.division===R.div) && (!R.sex || r.sex===R.sex) && (!R.age || r.age_group===R.age) &&
+    (!R.gym || r.gym_id===R.gym) && (R.vest==='' || String(r.full_vest?1:0)===R.vest || (r.full_vest===undefined)) &&
+    (!nq || norm(r.full_name).includes(nq) || norm(r.gym_name).includes(nq)));
+}
+function withRank(rows, key, asc=true){
+  const s=[...rows].sort((a,b)=> asc? a[key]-b[key] : b[key]-a[key]); let last=null, pos=0;
+  s.forEach((r,i)=>{ if(r[key]!==last){ pos=i+1; last=r[key]; } r._pos=pos; }); return s;
+}
+async function drawRanking(){
+  const out=$('#rOut'); if(!out) return;
+  const ev=evById(R.event);
+  if(R.tab==='temporada'){
+    let rows = await seasonRanking(); const nq=norm(R.q);
+    rows = rows.filter(r=>(!R.sex||r.sex===R.sex)&&(!R.gym||r.gym_id===R.gym)&&(!nq||norm(r.full_name).includes(nq)||norm(r.gym_name).includes(nq)));
+    rows = withRank(rows,'total',false);
+    out.innerHTML = `<div class="small muted" style="margin:4px 0 8px">${rows.length} atletas · soma de eventos + desafios + metas</div><div class="list">${rows.map(r=>`
+      <div class="item ${S.me?.id===r.athlete_id?'me':''}" onclick="athleteModal('${r.athlete_id}')"><div class="pos ${r._pos<=3?'p'+r._pos:''}">${r._pos}</div><div class="av">${initials(r.full_name)}</div>
+      <div class="grow"><div class="name">${esc(r.full_name)}</div><div class="sub">${esc(r.gym_name||'Sem CT')} · ${r.eventos} evento(s) · desafios ${r.pts_desafios} · metas ${r.pts_metas}</div></div>
+      <div class="right"><div class="big gold">${r.total}</div><div class="sub">pts</div></div></div>`).join('')||'<div class="empty">Nada por aqui ainda.</div>'}</div>`;
+    return;
+  }
+  if(!ev){ out.innerHTML='<div class="empty">Nenhum evento cadastrado.</div>'; return; }
+  const {results, splitList} = await eventResults(ev.id);
+  if(!results.length){ out.innerHTML=`<div class="empty">Sem resultados publicados para este evento ainda.${ev.status==='upcoming'?'<br><span class="small">Evento em '+fdate(ev.event_date)+'</span>':''}</div>`; return; }
+  const sortByPoints = !R.div || !R.sex;
+  if(R.tab==='atletas'){
+    let rows = applyFilters(results);
+    rows = sortByPoints ? withRank(rows,'points',false) : withRank(rows,'total_seconds',true);
+    out.innerHTML = `<div class="small muted" style="margin:4px 0 8px">${rows.length} atletas · ordenado por ${sortByPoints?'pontos (divisões/sexos misturados)':'tempo'}</div>
+      <div class="list">${rows.map(r=>`
+      <div class="item ${S.me?.id===r.athlete_id?'me':''}" onclick="athleteModal('${r.athlete_id}')"><div class="pos ${r._pos<=3?'p'+r._pos:''}">${r._pos}</div><div class="av">${initials(r.full_name)}</div>
+      <div class="grow"><div class="name">${esc(r.full_name)}<span class="tag ${r.division===ev.divisions[0]?'rx':''}">${esc(r.division)}</span></div>
+      <div class="sub">${esc(r.gym_name||'Sem CT')} · ${r.sex==='F'?'Fem':'Masc'}${r.age_group?' · '+r.age_group:''}${ev.kind==='murph'?' · colete '+(+r.vest_kg||0)+' kg':''}</div></div>
+      <div class="right"><div class="big">${fmt(r.total_seconds)}</div><div class="sub gold">${r.points} pts</div></div></div>`).join('')||'<div class="empty">Ninguém com esses filtros.</div>'}</div>`;
+  }
+  if(R.tab==='cts'){
+    const rows = applyFilters(results.map(r=>({...r}))).filter(r=>r.gym_id);
+    const by={}; rows.forEach(r=>{ (by[r.gym_id] ||= {gym_id:r.gym_id, gym_name:r.gym_name, list:[]}).list.push(r); });
+    let gyms = Object.values(by).map(g=>{ const l=g.list.sort((a,b)=>b.points-a.points);
+      return {...g, atletas:l.length, pontos:l.slice(0,5).reduce((s,r)=>s+r.points,0), melhor:Math.min(...l.map(r=>r.total_seconds)), medio:Math.round(l.reduce((s,r)=>s+r.total_seconds,0)/l.length), top:l[0]}; });
+    gyms = withRank(gyms,'pontos',false);
+    out.innerHTML = `<div class="small muted" style="margin:4px 0 8px">Pontuação do CT = soma dos 5 melhores atletas no filtro</div><div class="list">${gyms.map(g=>`
+      <div class="item ${S.me?.gym_id===g.gym_id?'me':''}" onclick="R.gym='${g.gym_id}';R.tab='atletas';viewRanking()"><div class="pos ${g._pos<=3?'p'+g._pos:''}">${g._pos}</div><div class="av" style="border-radius:12px">${initials(g.gym_name)}</div>
+      <div class="grow"><div class="name">${esc(g.gym_name)}</div><div class="sub">${g.atletas} atletas · melhor ${fmt(g.melhor)} · média ${fmt(g.medio)} · destaque ${esc(g.top.full_name)}</div></div>
+      <div class="right"><div class="big gold">${g.pontos}</div><div class="sub">pts</div></div></div>`).join('')||'<div class="empty">Sem CTs nesse filtro.</div>'}</div>`;
+  }
+  if(R.tab==='exercicio'){
+    const segs = S.segments[ev.id]||[];
+    if(!segs.length){ out.innerHTML='<div class="empty">Evento sem exercícios cadastrados.</div>'; return; }
+    if(!R.seg || !segs.find(s=>s.id===R.seg)) R.seg=segs[0].id;
+    const seg = segs.find(s=>s.id===R.seg);
+    const resById = Object.fromEntries(results.map(r=>[r.id,r]));
+    let rows = splitList.filter(s=>s.segment_id===R.seg).map(s=>({...resById[s.result_id], split:s.seconds, load:s.load_kg})).filter(r=>r.id);
+    rows = withRank(applyFilters(rows),'split',true);
+    const best = rows[0]?.split||1;
+    out.innerHTML = `<div class="chips" style="margin:2px 0 10px">${segs.map(s=>`<div class="chip ${s.id===R.seg?'on':''}" onclick="R.seg='${s.id}';drawRanking()">${esc(s.name)}</div>`).join('')}</div>
+      <div class="small muted" style="margin-bottom:8px">${esc(seg.name)} · ${esc(seg.target||'')} · ${rows.length} parciais registradas</div>
+      <div class="list">${rows.map(r=>`
+      <div class="item ${S.me?.id===r.athlete_id?'me':''}" onclick="athleteModal('${r.athlete_id}')"><div class="pos ${r._pos<=3?'p'+r._pos:''}">${r._pos}</div>
+      <div class="grow"><div class="name">${esc(r.full_name)}<span class="tag ${r.division===ev.divisions[0]?'rx':''}">${esc(r.division)}</span></div>
+      <div class="sub">${esc(r.gym_name||'')}${ev.kind==='murph'?' · colete '+(+r.vest_kg||0)+' kg':''}${r.load?' · carga '+r.load+' kg':''}</div>
+      <div class="bar" style="margin-top:6px"><i style="width:${Math.max(8,100*best/r.split)}%"></i></div></div>
+      <div class="right"><div class="big">${fmt(r.split)}</div><div class="sub">${r._pos>1?'+'+fmt(r.split-best):'melhor'}</div></div></div>`).join('')||'<div class="empty">Sem parciais nesse filtro.</div>'}</div>`;
+  }
+}
+async function athleteModal(id){
+  openModal('<div class="empty"><span class="spin"></span></div>');
+  const [{data:a},{data:rs},{data:sp}] = await Promise.all([
+    sb.from('athletes').select('*').eq('id',id).single(),
+    sb.from('v_results').select('*').eq('athlete_id',id),
+    sb.from('v_splits').select('*').eq('athlete_id',id).order('position')
+  ]);
+  const season = (await seasonRanking()).find(r=>r.athlete_id===id);
+  const rows=(rs||[]).sort((x,y)=>(y.event_date||'').localeCompare(x.event_date||''));
+  openModal(`<div class="row"><div class="av lg">${initials(a.full_name)}</div><div class="grow"><h3 style="margin:0">${esc(a.full_name)}</h3>
+    <div class="sub">${esc(gymName(a.gym_id))} · ${a.sex==='F'?'Feminino':'Masculino'}${a.birth_year?' · '+(new Date().getFullYear()-a.birth_year)+' anos':''}</div></div></div>
+    <div class="grid3" style="margin:14px 0"><div class="stat"><div class="num">${season?.total||0}</div><div class="lbl">pts temporada</div></div>
+      <div class="stat"><div class="num">${rows.length}</div><div class="lbl">eventos</div></div>
+      <div class="stat"><div class="num">${season?.pts_desafios||0}</div><div class="lbl">pts desafios</div></div></div>
+    ${rows.map(r=>{ const ss=(sp||[]).filter(s=>s.result_id===r.id); const mx=Math.max(...ss.map(s=>s.seconds),1);
+      return `<div class="card"><div class="row between"><div><b>${esc(r.event_name)}</b><div class="sub">${fdate(r.event_date)} · ${esc(r.division)} · ${r.pos}º de ${r.n_cat} ${r.sex==='F'?'(fem)':'(masc)'}${r.kind==='murph'?' · colete '+(+r.vest_kg||0)+' kg':''}</div></div>
+      <div class="right"><div class="big">${fmt(r.total_seconds)}</div><div class="sub gold">${r.points} pts</div></div></div>
+      ${ss.length?'<div class="hr"></div>'+ss.map(s=>`<div class="splitbar"><span class="l">${esc(s.segment_name)}</span><div class="bar"><i style="width:${100*s.seconds/mx}%"></i></div><span class="v">${fmt(s.seconds)}</span></div>`).join(''):''}</div>`; }).join('')||'<div class="empty">Sem resultados ainda.</div>'}
+    <button class="sec block" onclick="closeModal()">Fechar</button>`);
+}
+
+/* ---------- FANTASY ---------- */
+function needLogin(msg){ return `<div class="card paywall" style="text-align:center"><h3>${msg||'Entre para jogar'}</h3><p class="muted">Crie sua conta grátis e teste por ${esc(S.settings.trial_days||7)} dias.</p><a class="btn" href="#user">Entrar / Criar conta</a></div>`; }
+function payBox(){ return `<div class="card paywall"><h3>Seja PRO por R$ ${esc(S.settings.price||'4,99')}/mês</h3>
+  <p class="small muted" style="margin:0 0 10px">Fantasy, metas, desafios e envio de resultados. Rankings continuam abertos para todos.</p>
+  ${S.settings.payment_link?`<a class="btn block" target="_blank" href="${esc(S.settings.payment_link)}">Assinar agora</a>`:''}
+  ${S.settings.pix_key?`<div class="row" style="margin-top:10px"><input readonly value="${esc(S.settings.pix_key)}" id="pixk"><button class="sec sm" onclick="navigator.clipboard.writeText($('#pixk').value);toast('Chave PIX copiada')">Copiar PIX</button></div>`:''}
+  ${S.settings.support_whatsapp?`<a class="btn sec block" style="margin-top:10px" target="_blank" href="https://wa.me/${esc(S.settings.support_whatsapp.replace(/\D/g,''))}?text=${encodeURIComponent('Paguei a assinatura do '+(S.settings.app_name||'app')+'. E-mail: '+(S.user?.email||''))}">Enviar comprovante</a>`:''}
+  ${!S.settings.payment_link&&!S.settings.pix_key?'<div class="small muted">Forma de pagamento sendo configurada pelo administrador.</div>':''}</div>`; }
+async function viewFantasy(){
+  const v=$('#view');
+  const evs = S.events.filter(e=>e.kind);
+  if(!F.event){ F.event = (evs.find(e=>e.fantasy_open && e.status!=='finished') || evs[0])?.id; }
+  const ev = evById(F.event);
+  if(!ev){ v.innerHTML='<div class="empty">Nenhum evento.</div>'; return; }
+  const open = ev.fantasy_open && ev.status!=='finished';
+  let mySquad=null;
+  if(S.user){
+    const {data} = await sb.from('fantasy_squads').select('*, fantasy_picks(athlete_id)').eq('user_id',S.user.id).eq('event_id',ev.id).maybeSingle();
+    mySquad=data;
+    if(F._loaded!==ev.id){ F.picks = (data?.fantasy_picks||[]).map(p=>p.athlete_id); F.captain=data?.captain_athlete_id||null; F.name=data?.name||''; F._loaded=ev.id; }
+  }
+  const [{data:ath}, season, {data:board}] = await Promise.all([
+    sb.from('athletes').select('id,full_name,gym_id,sex,birth_year').order('full_name'),
+    seasonRanking(),
+    sb.from('v_fantasy_ranking').select('*').eq('event_id',ev.id).order('points',{ascending:false}).limit(300)
+  ]);
+  S.cache.athletes = ath||[];
+  const {results} = await eventResults(ev.id);
+  const ptsOf = id => (results.find(r=>r.athlete_id===id)||{}).points;
+  const sPts = Object.fromEntries((season||[]).map(r=>[r.athlete_id,r.total]));
+  const aById = Object.fromEntries((ath||[]).map(a=>[a.id,a]));
+  const slots = [0,1,2,3,4].map(i=>{ const id=F.picks[i]; const a=aById[id];
+    if(!a) return `<div class="slot" onclick="${open&&S.user?'marketModal()':''}"><div class="av empty">+</div><div class="nm muted">Vaga ${i+1}</div></div>`;
+    const p=ptsOf(id);
+    return `<div class="slot" onclick="${open?`slotMenu('${id}')`:`athleteModal('${id}')`}"><div class="av">${initials(a.full_name)}${F.captain===id?'<span class="cap">C</span>':''}</div><div class="nm">${esc(a.full_name.split(' ')[0])}</div><div class="pt">${p!=null?(F.captain===id?p*2:p)+' pts':esc(gymName(a.gym_id).split(' ')[0])}</div></div>`; }).join('');
+  const myPts = (board||[]).find(b=>b.user_id===S.user?.id);
+  const myGym = S.me?.gym_id;
+  const lig = F.liga==='ct' && myGym ? (board||[]).filter(b=>b.owner_gym_id===myGym) : (board||[]);
+  v.innerHTML = `
+    <h2>Fantasy</h2>
+    <select id="fEv">${evs.map(e=>`<option value="${e.id}" ${e.id===F.event?'selected':''}>${esc(e.name)} · ${e.fantasy_open&&e.status!=='finished'?'mercado aberto':'fechado'}</option>`).join('')}</select>
+    <div class="row between" style="margin:12px 0 8px"><div><b>${esc(ev.name)}</b><div class="sub">${fdate(ev.event_date)}</div></div>
+      <span class="tag ${open?'ok':'warn'}">${open?'Mercado aberto':'Mercado fechado'}</span></div>
+    ${!S.user ? needLogin('Entre para escalar seu time') : !subActive() ? payBox() : ''}
+    <div class="field"><div class="slots">${slots}</div></div>
+    <div class="row between" style="margin:10px 0 14px">
+      <div class="small muted">${F.picks.length}/5 atletas · capitão ${F.captain?'✔':'—'} · máx. 3 do mesmo CT${myPts?` · <b class="gold">${myPts.points} pts</b>`:''}</div>
+      ${open && S.user && subActive() ? `<div class="row"><button class="sec sm" onclick="marketModal()">Mercado</button><button class="sm" onclick="saveSquad()" ${F.picks.length!==5||!F.captain?'disabled':''}>Salvar time</button></div>`:''}
+    </div>
+    ${open && S.user && subActive() ? `<input id="fName" placeholder="Nome do seu time (opcional)" value="${esc(F.name)}" oninput="F.name=this.value" style="margin-bottom:14px">`:''}
+    <div class="row between"><h3>Liga</h3><div class="chips"><div class="chip ${F.liga!=='ct'?'on':''}" onclick="F.liga='';viewFantasy()">Geral</div>${myGym?`<div class="chip ${F.liga==='ct'?'on':''}" onclick="F.liga='ct';viewFantasy()">Meu CT</div>`:''}</div></div>
+    <div class="list" style="margin-top:8px">${withRank(lig,'points',false).map(b=>`
+      <div class="item ${b.user_id===S.user?.id?'me':''}" onclick="squadModal('${b.squad_id}')"><div class="pos ${b._pos<=3?'p'+b._pos:''}">${b._pos}</div><div class="av">${initials(b.squad_name)}</div>
+      <div class="grow"><div class="name">${esc(b.squad_name)}</div><div class="sub">${esc(b.owner_name||'')} · ${esc(b.owner_gym_name||'Sem CT')}</div></div>
+      <div class="right"><div class="big gold">${b.points}</div><div class="sub">pts</div></div></div>`).join('')||'<div class="empty">Nenhum time escalado ainda. Seja o primeiro!</div>'}</div>`;
+  $('#fEv').onchange=e=>{ F.event=e.target.value; F._loaded=null; viewFantasy(); };
+  F._sPts = sPts;
+}
+function slotMenu(id){ const a=S.cache.athletes.find(x=>x.id===id);
+  openModal(`<h3>${esc(a.full_name)}</h3><div class="sub" style="margin-bottom:12px">${esc(gymName(a.gym_id))}</div>
+   <div class="grid2"><button onclick="F.captain='${id}';closeModal();viewFantasy()">⭐ Capitão</button><button class="danger" onclick="F.picks=F.picks.filter(x=>x!=='${id}');if(F.captain==='${id}')F.captain=null;closeModal();viewFantasy()">Remover</button></div>
+   <button class="sec block" style="margin-top:10px" onclick="athleteModal('${id}')">Ver histórico</button>`); }
+function marketModal(){
+  openModal(`<h3>Mercado de atletas</h3><input id="mQ" placeholder="🔎 Buscar por nome ou CT">
+    <div class="filters"><select id="mSex"><option value="">Masc. + Fem.</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
+    <select id="mGym"><option value="">Todos os CTs</option>${S.gyms.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div>
+    <div id="mList" class="list"></div><button class="block" style="margin-top:12px" onclick="closeModal();viewFantasy()">Pronto (${F.picks.length}/5)</button>`);
+  const draw=()=>{ const nq=norm($('#mQ').value), sx=$('#mSex').value, gy=$('#mGym').value;
+    const rows=S.cache.athletes.filter(a=>(!sx||a.sex===sx)&&(!gy||a.gym_id===gy)&&(!nq||norm(a.full_name).includes(nq)||norm(gymName(a.gym_id)).includes(nq)))
+      .sort((a,b)=>(F._sPts[b.id]||0)-(F._sPts[a.id]||0)).slice(0,80);
+    $('#mList').innerHTML=rows.map(a=>{ const on=F.picks.includes(a.id);
+      return `<div class="item"><div class="av">${initials(a.full_name)}</div><div class="grow"><div class="name">${esc(a.full_name)}</div><div class="sub">${esc(gymName(a.gym_id))} · ${a.sex==='F'?'Fem':'Masc'} · ${F._sPts[a.id]||0} pts temporada</div></div>
+      <button class="sm ${on?'danger':''}" onclick="togglePick('${a.id}')">${on?'Tirar':'Escalar'}</button></div>`; }).join('')||'<div class="empty">Nenhum atleta.</div>'; };
+  $('#mQ').oninput=draw; $('#mSex').onchange=draw; $('#mGym').onchange=draw; window._mDraw=draw; draw();
+}
+function togglePick(id){
+  if(F.picks.includes(id)){ F.picks=F.picks.filter(x=>x!==id); if(F.captain===id) F.captain=null; }
+  else{ if(F.picks.length>=5) return toast('Time completo: tire alguém antes',true);
+    const g=S.cache.athletes.find(a=>a.id===id)?.gym_id; if(g && F.picks.filter(p=>S.cache.athletes.find(a=>a.id===p)?.gym_id===g).length>=3) return toast('Máximo de 3 atletas do mesmo CT',true);
+    F.picks.push(id); if(!F.captain) F.captain=id; }
+  window._mDraw&&window._mDraw(); const b=document.querySelector('#modalBody > button.block'); if(b) b.textContent=`Pronto (${F.picks.length}/5)`;
+}
+async function saveSquad(){
+  try{ await q(sb.rpc('save_squad',{p_event:F.event,p_athletes:F.picks,p_captain:F.captain,p_name:F.name||null})); toast('Time salvo! 💪'); F._loaded=null; viewFantasy(); }catch(e){}
+}
+async function squadModal(sid){
+  const {data:sq}=await sb.from('fantasy_squads').select('*, fantasy_picks(athlete_id)').eq('id',sid).single();
+  const {results}=await eventResults(sq.event_id); const ath=S.cache.athletes||[];
+  openModal(`<h3>${esc(sq.name||'Time')}</h3><div class="list">${sq.fantasy_picks.map(p=>{ const a=ath.find(x=>x.id===p.athlete_id)||{}; const r=results.find(x=>x.athlete_id===p.athlete_id); const cap=sq.captain_athlete_id===p.athlete_id;
+    return `<div class="item" onclick="athleteModal('${p.athlete_id}')"><div class="av">${initials(a.full_name)}</div><div class="grow"><div class="name">${esc(a.full_name)} ${cap?'<span class="tag rx">Capitão 2×</span>':''}</div><div class="sub">${esc(gymName(a.gym_id))}${r?' · '+fmt(r.total_seconds):''}</div></div><div class="big gold">${r?(cap?r.points*2:r.points):'—'}</div></div>`; }).join('')}</div>
+    <button class="sec block" style="margin-top:12px" onclick="closeModal()">Fechar</button>`);
+}
+
+/* ---------- METAS & DESAFIOS ---------- */
+const GOALK = {peso:'⚖️ Peso corporal',treino:'🏋️ Treino',competicao:'🏆 Competição',pr:'📈 PR / carga'};
+async function viewGoals(){
+  const v=$('#view');
+  if(!S.user){ v.innerHTML='<h2>Metas & desafios</h2>'+needLogin('Entre para criar suas metas'); return; }
+  const today=new Date().toISOString().slice(0,10);
+  const [{data:goals},{data:chs},{data:ents}] = await Promise.all([
+    sb.from('goals').select('*').eq('user_id',S.user.id).order('created_at',{ascending:false}),
+    sb.from('challenges').select('*').order('ends_on',{ascending:false}),
+    sb.from('challenge_entries').select('*')
+  ]);
+  const prog = g => { const s=+g.start_value, t=+g.target_value, c=+(g.current_value ?? g.start_value);
+    if(isNaN(s)||isNaN(t)||s===t) return c===t?100:0; return Math.max(0,Math.min(100, 100*(c-s)/(t-s))); };
+  v.innerHTML = `<h2>Metas & desafios</h2>
+    ${!subActive()?payBox():''}
+    <div class="row between"><h3>Minhas metas</h3>${subActive()?'<button class="sm" onclick="goalModal()">+ Nova meta</button>':''}</div>
+    ${(goals||[]).map(g=>`<div class="card"><div class="row between"><div><div class="small gold">${GOALK[g.kind]}</div><b>${esc(g.title)}</b>
+      <div class="sub">${g.deadline?'prazo '+fdate(g.deadline):'sem prazo'}</div></div>${g.achieved_at?'<span class="tag ok">Batida +20</span>':''}</div>
+      <div class="row" style="margin:10px 0 6px"><span class="small muted">${g.start_value??'—'}</span><div class="bar grow"><i style="width:${prog(g)}%"></i></div><span class="small"><b>${g.target_value??'—'}</b> ${esc(g.unit||'')}</span></div>
+      <div class="row"><input type="number" step="any" value="${g.current_value??''}" placeholder="Valor atual" id="gv_${g.id}" style="max-width:140px">
+      <button class="sm sec" onclick="updGoal('${g.id}')">Atualizar</button><div class="grow"></div><button class="sm ghost" onclick="delGoal('${g.id}')">Excluir</button></div></div>`).join('')||'<div class="card muted small">Nenhuma meta ainda. Ex.: chegar a 78 kg, Murph sub-45, 3 treinos por semana, competir no Hyrox.</div>'}
+    <h3 style="margin-top:18px">Desafios</h3>
+    ${(chs||[]).map(c=>{ const mine=(ents||[]).find(e=>e.challenge_id===c.id && e.user_id===S.user.id); const n=(ents||[]).filter(e=>e.challenge_id===c.id).length; const ativo=!c.ends_on||c.ends_on>=today;
+      return `<div class="card"><div class="row between"><div class="grow"><b>${esc(c.title)}</b><div class="sub">${c.gym_id?esc(gymName(c.gym_id)):'Todos os CTs'} · ${fdate(c.starts_on)} a ${fdate(c.ends_on)} · ${n} participante(s)</div></div><span class="pill gold">+${c.points}</span></div>
+      <p class="small muted" style="margin:8px 0">${esc(c.description||'')}</p>
+      ${mine?`<span class="tag ${mine.validated?'ok':'warn'}">${mine.validated?'Validado · pontos somados':'Aguardando validação do coach'}</span> <span class="small muted">${esc(mine.value||'')}</span>`
+       : ativo && subActive() ? `<div class="row"><input id="cv_${c.id}" placeholder="${esc(c.metric||'Seu resultado')}"><button class="sm" onclick="joinCh('${c.id}')">Concluí</button></div>` : `<span class="tag">${ativo?'Assine para participar':'Encerrado'}</span>`}</div>`; }).join('')||'<div class="muted small">Sem desafios.</div>'}
+    ${subActive()?`<h3 style="margin-top:18px">Enviar meu resultado</h3><div class="card"><p class="small muted" style="margin-top:0">Fez o evento no seu CT? Envie o tempo; o admin valida e ele entra no ranking.</p><button class="sec block" onclick="submitResultModal()">Enviar resultado</button></div>`:''}`;
+}
+function goalModal(){
+  openModal(`<h3>Nova meta</h3>
+   <label>Tipo</label><select id="gk">${Object.entries(GOALK).map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select>
+   <label>Título</label><input id="gt" placeholder="Ex.: Murph RX abaixo de 45 min">
+   <div class="grid3"><div><label>Início</label><input id="gs" type="number" step="any"></div><div><label>Meta</label><input id="gtv" type="number" step="any"></div><div><label>Unidade</label><input id="gu" placeholder="kg, min, treinos"></div></div>
+   <label>Prazo</label><input id="gd" type="date">
+   <label style="display:flex;gap:8px;align-items:center;text-transform:none"><input type="checkbox" id="gl" style="width:auto"> Menor é melhor (peso para perder, tempo)</label>
+   <button class="block" style="margin-top:14px" onclick="saveGoal()">Salvar meta</button>`);
+}
+async function saveGoal(){
+  const g={user_id:S.user.id,kind:$('#gk').value,title:$('#gt').value.trim(),start_value:$('#gs').value||null,target_value:$('#gtv').value||null,current_value:$('#gs').value||null,unit:$('#gu').value||null,deadline:$('#gd').value||null,lower_is_better:$('#gl').checked};
+  if(!g.title) return toast('Dê um título',true);
+  try{ await q(sb.from('goals').insert(g)); toast('Meta criada'); closeModal(); viewGoals(); }catch(e){}
+}
+async function updGoal(id){
+  const val=$('#gv_'+id).value; const {data:g}=await sb.from('goals').select('*').eq('id',id).single();
+  const c=+val, t=+g.target_value; const hit = !isNaN(c)&&!isNaN(t) && (g.lower_is_better ? c<=t : c>=t);
+  try{ await q(sb.from('goals').update({current_value:val||null, achieved_at: hit ? (g.achieved_at||new Date().toISOString()) : null}).eq('id',id)); toast(hit?'Meta batida! +20 pts 🎉':'Atualizado'); S.cache.season=null; viewGoals(); }catch(e){}
+}
+async function delGoal(id){ if(!confirm('Excluir meta?')) return; await q(sb.from('goals').delete().eq('id',id)); viewGoals(); }
+async function joinCh(id){ try{ await q(sb.from('challenge_entries').insert({challenge_id:id,user_id:S.user.id,athlete_id:S.me?.id,value:$('#cv_'+id).value})); toast('Enviado para validação'); viewGoals(); }catch(e){} }
+function submitResultModal(){
+  const evs=S.events.filter(e=>e.status!=='upcoming'||true);
+  openModal(`<h3>Enviar resultado</h3><label>Evento</label><select id="se" onchange="srSegs()">${evs.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select>
+   <div id="srBody"></div><button class="block" style="margin-top:14px" onclick="sendResult()">Enviar para validação</button>`); srSegs();
+}
+function srSegs(){ const ev=evById($('#se').value); const segs=S.segments[ev.id]||[];
+  $('#srBody').innerHTML=`<div class="grid2"><div><label>Divisão</label><select id="sd">${ev.divisions.map(d=>`<option>${esc(d)}</option>`).join('')}</select></div>
+   <div><label>${ev.kind==='murph'?'Colete (kg)':'Carga extra (kg)'}</label><input id="sv" type="number" step="any" value="${ev.kind==='murph'?(S.me?.sex==='F'?ev.rx_vest_f:ev.rx_vest_m):0}"></div></div>
+   <label>Tempo total (mm:ss ou h:mm:ss)</label><input id="st" placeholder="44:30">
+   ${segs.length?`<label>Parciais (opcional)</label><div class="grid2">${segs.map(s=>`<div><div class="small muted">${esc(s.name)}</div><input data-seg="${s.id}" class="sseg" placeholder="mm:ss"></div>`).join('')}</div>`:''}`; }
+async function sendResult(){
+  const t=parseTime($('#st').value); if(!t) return toast('Tempo inválido',true);
+  if(!S.me) return toast('Perfil de atleta não encontrado',true);
+  try{
+    const r=await q(sb.from('results').insert({event_id:$('#se').value,athlete_id:S.me.id,division:$('#sd').value,vest_kg:+$('#sv').value||0,total_seconds:t,status:'pending'}).select().single());
+    const sp=[...document.querySelectorAll('.sseg')].map(i=>({result_id:r.id,segment_id:i.dataset.seg,seconds:parseTime(i.value)})).filter(x=>x.seconds);
+    if(sp.length) await q(sb.from('result_splits').insert(sp));
+    toast('Resultado enviado! Aguarde a validação.'); closeModal();
+  }catch(e){}
+}
+
+/* ---------- LOGIN / PERFIL ---------- */
+function gymSelect(id, sel){ return `<select id="${id}"><option value="">Selecione seu CT</option>${S.gyms.map(g=>`<option value="${g.id}" ${sel===g.id?'selected':''}>${esc(g.name)}${g.city?' · '+esc(g.city):''}</option>`).join('')}<option value="__new">➕ Meu CT não está na lista</option></select>
+  <div id="${id}_new" style="display:none" class="grid2"><div><label>Nome do CT</label><input id="${id}_nn"></div><div><label>Cidade</label><input id="${id}_nc"></div></div>`; }
+function bindGymSelect(id){ $('#'+id).onchange=e=>{ $('#'+id+'_new').style.display=e.target.value==='__new'?'grid':'none'; }; }
+async function viewLogin(mode){
+  mode = mode || viewLogin._m || 'in'; viewLogin._m=mode;
+  $('#view').innerHTML = `<div class="login-hero"><img data-logo alt=""><h2 style="margin-top:12px">${esc(S.settings.app_name||'Rapina Fantasy Box')}</h2><div class="muted small">O fantasy do seu box: Murph, Hyrox, metas e desafios</div></div>
+   <div class="tabs"><button class="${mode==='in'?'on':''}" onclick="viewLogin('in')">Entrar</button><button class="${mode==='up'?'on':''}" onclick="viewLogin('up')">Criar conta</button></div>
+   <div class="card">
+    ${mode==='up'?`<label>Nome completo</label><input id="lN" autocomplete="name">
+      <div class="grid2"><div><label>Sexo (categoria)</label><select id="lS"><option value="M">Masculino</option><option value="F">Feminino</option></select></div><div><label>Ano de nascimento</label><input id="lY" type="number" placeholder="1990"></div></div>
+      <label>Seu CT</label>${gymSelect('lG')}`:''}
+    <label>E-mail</label><input id="lE" type="email" autocomplete="email">
+    <label>Senha</label><input id="lP" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}">
+    <button class="block" style="margin-top:16px" id="lBtn">${mode==='up'?'Criar conta · '+(S.settings.trial_days||7)+' dias grátis':'Entrar'}</button>
+    ${mode==='in'?'<div style="text-align:center;margin-top:12px"><a href="javascript:forgot()" class="small">Esqueci minha senha</a></div>':`<p class="small muted" style="text-align:center;margin:12px 0 0">Depois do teste: R$ ${esc(S.settings.price||'4,99')}/mês. Rankings são abertos.</p>`}
+   </div>`;
+  if(mode==='up') bindGymSelect('lG');
+  $('#lBtn').onclick = async ()=>{
+    const email=$('#lE').value.trim(), password=$('#lP').value; if(!email||password.length<6) return toast('E-mail e senha (mín. 6) obrigatórios',true);
+    $('#lBtn').disabled=true;
+    try{
+      if(mode==='in'){ await q(sb.auth.signInWithPassword({email,password})); }
+      else{
+        const g=$('#lG').value; const meta={full_name:$('#lN').value.trim(),sex:$('#lS').value,birth_year:$('#lY').value||'',gym_id:g&&g!=='__new'?g:''};
+        if(!meta.full_name) { $('#lBtn').disabled=false; return toast('Informe seu nome',true); }
+        if(g==='__new'){ meta.new_gym_name=$('#lG_nn').value.trim(); meta.new_gym_city=$('#lG_nc').value.trim(); }
+        const d=await q(sb.auth.signUp({email,password,options:{data:meta,emailRedirectTo:location.origin+location.pathname}}));
+        if(!d.session){ $('#view').innerHTML=`<div class="card" style="text-align:center;margin-top:30px"><h3>Confirme seu e-mail</h3><p class="muted">Enviamos um link para <b>${esc(email)}</b>. Clique nele para ativar a conta e voltar ao app.</p></div>`; return; }
+      }
+      await afterAuth(); location.hash='#home';
+    }catch(e){ $('#lBtn').disabled=false; }
+  };
+}
+async function forgot(){ const email=$('#lE').value.trim(); if(!email) return toast('Digite seu e-mail acima',true);
+  await q(sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname})); toast('Enviamos um link de redefinição'); }
+async function afterAuth(){ await loadBase(); await loadMe(); S.cache={}; renderNav(); }
+async function viewProfile(){
+  const m=S.me||{}; const [lbl,cls]=subLabel();
+  const {data:pays}=await sb.from('payments').select('*').eq('user_id',S.user.id).order('paid_at',{ascending:false}).limit(5);
+  $('#view').innerHTML=`<h2>Meu perfil</h2>
+   <div class="card"><div class="row"><div class="av lg">${initials(m.full_name)}</div><div class="grow"><div class="name" style="font-size:18px">${esc(m.full_name||'')}</div><div class="sub">${esc(S.user.email)}</div></div></div>
+    <label>Nome</label><input id="pN" value="${esc(m.full_name||'')}">
+    <div class="grid2"><div><label>Sexo (categoria)</label><select id="pS"><option value="M" ${m.sex==='M'?'selected':''}>Masculino</option><option value="F" ${m.sex==='F'?'selected':''}>Feminino</option></select></div>
+    <div><label>Ano de nascimento</label><input id="pY" type="number" value="${m.birth_year||''}"></div></div>
+    <label>Meu CT</label>${gymSelect('pG', m.gym_id)}
+    <button class="block" style="margin-top:14px" onclick="saveProfile()">Salvar perfil</button></div>
+   <div class="card"><div class="row between"><h3>Assinatura</h3><span class="tag ${cls}">${esc(lbl)}</span></div>
+    <div class="small muted">Plano PRO · R$ ${esc(S.settings.price||'4,99')}/mês por atleta</div>
+    ${(pays||[]).length?'<div class="hr"></div>'+pays.map(p=>`<div class="row between small"><span>${fdt(p.paid_at)} · ${p.months} mês(es)</span><b>R$ ${(p.amount_cents/100).toFixed(2).replace('.',',')}</b></div>`).join(''):''}</div>
+   ${!S.isAdmin && (cls!=='ok') ? payBox() : ''}
+   <button class="sec block" onclick="logout()">Sair</button>`;
+  bindGymSelect('pG');
+}
+async function saveProfile(){
+  let g=$('#pG').value;
+  try{
+    if(g==='__new'){ const n=$('#pG_nn').value.trim(); if(!n) return toast('Nome do CT',true);
+      const ng=await q(sb.from('gyms').insert({name:n,city:$('#pG_nc').value.trim()||null,created_by:S.user.id}).select().single()); g=ng.id; }
+    await q(sb.from('athletes').update({full_name:$('#pN').value.trim(),sex:$('#pS').value,birth_year:+$('#pY').value||null,gym_id:g||null}).eq('user_id',S.user.id));
+    toast('Perfil salvo'); await afterAuth(); viewProfile();
+  }catch(e){}
+}
+async function logout(){ await sb.auth.signOut(); S.user=null; await afterAuth(); location.hash='#home'; }
+
+/* ---------- ADMIN ---------- */
+async function viewAdmin(){
+  const tabs=[['resultados','Resultados'],['pendentes','Validar'],['eventos','Eventos'],['atletas','Atletas'],['cts','CTs'],['assinaturas','Assinaturas'],['desafios','Desafios'],['config','Config']];
+  $('#view').innerHTML=`<h2>Admin</h2><div class="tabs">${tabs.map(([k,l])=>`<button class="${A.tab===k?'on':''}" onclick="A.tab='${k}';viewAdmin()">${l}</button>`).join('')}</div><div id="aOut"><div class="empty"><span class="spin"></span></div></div>`;
+  const f={resultados:admResults,pendentes:admPending,eventos:admEvents,atletas:admAthletes,cts:admGyms,assinaturas:admSubs,desafios:admChallenges,config:admConfig}[A.tab];
+  await f($('#aOut'));
+}
+async function findOrCreateAthlete(name, sex, gymName_, year){
+  const ath = (await q(sb.from('athletes').select('*').order('full_name'))) ; const n=norm(name);
+  let a = ath.find(x=>norm(x.full_name)===n); if(a) return a;
+  let gid=null;
+  if(gymName_){ let g=S.gyms.find(x=>norm(x.name)===norm(gymName_)); if(!g){ g=await q(sb.from('gyms').insert({name:gymName_.trim()}).select().single()); S.gyms.push(g); } gid=g.id; }
+  return await q(sb.from('athletes').insert({full_name:name.trim(),sex:sex==='F'?'F':'M',gym_id:gid,birth_year:+year||null}).select().single());
+}
+async function admResults(el){
+  if(!A.event) A.event=S.events[0]?.id; const ev=evById(A.event); if(!ev){ el.innerHTML='<div class="empty">Crie um evento primeiro.</div>'; return; }
+  const segs=S.segments[ev.id]||[];
+  const [{data:rs},{data:ath}] = await Promise.all([
+    sb.from('results').select('*, athletes(full_name,sex), result_splits(segment_id,seconds,load_kg)').eq('event_id',ev.id).order('total_seconds'),
+    sb.from('athletes').select('id,full_name,gym_id,sex').order('full_name')]);
+  S.cache.athletes=ath;
+  el.innerHTML=`<select id="aEv">${S.events.map(e=>`<option value="${e.id}" ${e.id===A.event?'selected':''}>${esc(e.name)}</option>`).join('')}</select>
+   <div class="card" style="margin-top:12px"><h3>Lançar resultado</h3>
+    <label>Atleta (busque ou digite um nome novo)</label><input id="rA" list="athList" placeholder="Nome do atleta"><datalist id="athList">${ath.map(a=>`<option value="${esc(a.full_name)}">${esc(gymName(a.gym_id))}</option>`).join('')}</datalist>
+    <div class="grid3"><div><label>Sexo*</label><select id="rS"><option value="M">M</option><option value="F">F</option></select></div><div><label>CT*</label><select id="rG"><option value="">—</option>${S.gyms.map(g=>`<option>${esc(g.name)}</option>`).join('')}</select></div><div><label>Ano nasc.*</label><input id="rY" type="number"></div></div>
+    <div class="small muted">* usados só se o atleta for novo</div>
+    <div class="grid3"><div><label>Divisão</label><select id="rD">${ev.divisions.map(d=>`<option>${esc(d)}</option>`).join('')}</select></div><div><label>${ev.kind==='murph'?'Colete kg':'Carga kg'}</label><input id="rV" type="number" step="any" value="${ev.rx_vest_m||0}"></div><div><label>Tempo total</label><input id="rT" placeholder="44:30"></div></div>
+    ${segs.length?`<label>Parciais (mm:ss)</label><div class="grid3">${segs.map(s=>`<div><div class="small muted">${esc(s.name)}</div><input class="rseg" data-seg="${s.id}" placeholder="—"></div>`).join('')}</div>`:''}
+    <label>Observação</label><input id="rN" placeholder="ex.: particionado 20× 5-10-15">
+    <button class="block" style="margin-top:12px" onclick="admSaveResult()">Salvar resultado</button></div>
+   <div class="card"><h3>Importar em lote</h3><p class="small muted" style="margin-top:0">Uma linha por atleta, separado por <b>;</b> — <code>nome;sexo;CT;ano;divisão;colete_kg;tempo${segs.map(s=>';'+s.name.toLowerCase().replace(/\s+/g,'_')).join('')}</code>. Cria atleta e CT se não existirem; se o atleta já tiver resultado, atualiza.</p>
+    <textarea id="rBulk" placeholder="João Silva;M;Rapina CT;1990;RX;9;45:12${segs.map(()=>';').join('')}"></textarea><button class="sec block" style="margin-top:8px" onclick="admBulk()">Importar</button></div>
+   <h3>${rs.length} resultados</h3><div class="card" style="overflow-x:auto"><table><tr><th>Atleta</th><th>Div</th><th>Tempo</th><th>Status</th><th></th></tr>
+   ${rs.map(r=>`<tr><td>${esc(r.athletes?.full_name)}</td><td>${esc(r.division)}${ev.kind==='murph'?' · '+(+r.vest_kg)+'kg':''}</td><td><b>${fmt(r.total_seconds)}</b></td><td><span class="tag ${r.status==='validated'?'ok':r.status==='pending'?'warn':'bad'}">${r.status}</span></td>
+     <td><button class="sm sec" onclick="admEditResult('${r.id}')">Editar</button> <button class="sm danger" onclick="admDelResult('${r.id}')">×</button></td></tr>`).join('')}</table></div>`;
+  $('#aEv').onchange=e=>{A.event=e.target.value;viewAdmin();};
+  $('#rA').onchange=()=>{ const a=ath.find(x=>norm(x.full_name)===norm($('#rA').value)); if(a){ $('#rS').value=a.sex||'M'; $('#rV').value=a.sex==='F'?ev.rx_vest_f:ev.rx_vest_m; const r=rs.find(x=>x.athlete_id===a.id); if(r) admFill(r);} };
+  $('#rS').onchange=()=>{ $('#rV').value=$('#rS').value==='F'?ev.rx_vest_f:ev.rx_vest_m; };
+  A._rs=rs;
+}
+function admFill(r){ $('#rA').value=r.athletes?.full_name||''; $('#rD').value=r.division; $('#rV').value=r.vest_kg; $('#rT').value=fmt(r.total_seconds); $('#rN').value=r.notes||'';
+  document.querySelectorAll('.rseg').forEach(i=>{ const s=(r.result_splits||[]).find(x=>x.segment_id===i.dataset.seg); i.value=s?fmt(s.seconds):''; }); window.scrollTo(0,0); }
+function admEditResult(id){ admFill(A._rs.find(r=>r.id===id)); toast('Edite e clique em Salvar'); }
+async function admDelResult(id){ if(!confirm('Apagar resultado?')) return; await q(sb.from('results').delete().eq('id',id)); S.cache={}; viewAdmin(); }
+async function upsertResult(ev, a, division, vest, total, splits, notes){
+  const r=await q(sb.from('results').upsert({event_id:ev.id,athlete_id:a.id,gym_id:a.gym_id,division,vest_kg:vest,total_seconds:total,status:'validated',notes:notes||null},{onConflict:'event_id,athlete_id'}).select().single());
+  await q(sb.from('result_splits').delete().eq('result_id',r.id));
+  const sp=splits.filter(s=>s.seconds).map(s=>({result_id:r.id,segment_id:s.segment_id,seconds:s.seconds}));
+  if(sp.length) await q(sb.from('result_splits').insert(sp)); return r;
+}
+async function admSaveResult(){
+  const ev=evById(A.event); const name=$('#rA').value.trim(); const t=parseTime($('#rT').value);
+  if(!name||!t) return toast('Atleta e tempo são obrigatórios',true);
+  try{ const a=await findOrCreateAthlete(name,$('#rS').value,$('#rG').value,$('#rY').value);
+    await upsertResult(ev,a,$('#rD').value,+$('#rV').value||0,t,[...document.querySelectorAll('.rseg')].map(i=>({segment_id:i.dataset.seg,seconds:parseTime(i.value)})),$('#rN').value);
+    toast('Resultado salvo ✔'); S.cache={}; viewAdmin(); }catch(e){}
+}
+async function admBulk(){
+  const ev=evById(A.event); const segs=S.segments[ev.id]||[]; const lines=$('#rBulk').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  let ok=0, fail=[];
+  for(const l of lines){ const c=l.split(';').map(x=>x.trim()); if(/^nome$/i.test(c[0])) continue;
+    try{ const t=parseTime(c[6]); if(!c[0]||!t) throw new Error('nome/tempo');
+      const a=await findOrCreateAthlete(c[0],(c[1]||'M').toUpperCase(),c[2],c[3]);
+      const div = ev.divisions.find(d=>norm(d)===norm(c[4])) || ev.divisions[0];
+      await upsertResult(ev,a,div,+String(c[5]||0).replace(',','.')||0,t,segs.map((s,i)=>({segment_id:s.id,seconds:parseTime(c[7+i])})));
+      ok++; }catch(e){ fail.push(c[0]||l); } }
+  toast(`${ok} importados${fail.length?' · falhas: '+fail.join(', '):''}`, !!fail.length); S.cache={}; await loadBase(); viewAdmin();
+}
+async function admPending(el){
+  const [{data:rs},{data:en}] = await Promise.all([
+    sb.from('results').select('*, athletes(full_name), events(name), result_splits(seconds,segment_id)').eq('status','pending'),
+    sb.from('challenge_entries').select('*, athletes(full_name), challenges(title,points)').eq('validated',false)]);
+  el.innerHTML=`<h3>Resultados enviados por alunos (${rs.length})</h3>${rs.map(r=>`<div class="item"><div class="grow"><div class="name">${esc(r.athletes?.full_name)}</div><div class="sub">${esc(r.events?.name)} · ${esc(r.division)} · colete ${+r.vest_kg}kg · ${(r.result_splits||[]).length} parciais</div></div><b class="big">${fmt(r.total_seconds)}</b>
+     <button class="sm" onclick="admValRes('${r.id}','validated')">✔</button><button class="sm danger" onclick="admValRes('${r.id}','rejected')">✕</button></div>`).join('')||'<div class="muted small card">Nada pendente.</div>'}
+   <h3 style="margin-top:16px">Desafios para validar (${en.length})</h3>${en.map(e=>`<div class="item"><div class="grow"><div class="name">${esc(e.athletes?.full_name)}</div><div class="sub">${esc(e.challenges?.title)} · ${esc(e.value||'')}</div></div><span class="pill">+${e.challenges?.points}</span>
+     <button class="sm" onclick="admValEnt('${e.id}',true)">✔</button><button class="sm danger" onclick="admValEnt('${e.id}',false)">✕</button></div>`).join('')||'<div class="muted small card">Nada pendente.</div>'}`;
+}
+async function admValRes(id,st){ await q(sb.from('results').update({status:st}).eq('id',id)); S.cache={}; toast(st==='validated'?'Validado':'Rejeitado'); viewAdmin(); }
+async function admValEnt(id,ok){ if(ok) await q(sb.from('challenge_entries').update({validated:true}).eq('id',id)); else await q(sb.from('challenge_entries').delete().eq('id',id)); S.cache={}; viewAdmin(); }
+const PRESET = {
+  murph:['Corrida 1|1 milha (1,6 km)','Pull-ups|100 reps','Push-ups|200 reps','Air squats|300 reps','Corrida 2|1 milha (1,6 km)'],
+  hyrox:['Run 1|1 km','SkiErg|1000 m','Run 2|1 km','Sled Push|50 m','Run 3|1 km','Sled Pull|50 m','Run 4|1 km','Burpee Broad Jump|80 m','Run 5|1 km','Remo|1000 m','Run 6|1 km','Farmers Carry|200 m','Run 7|1 km','Sandbag Lunges|100 m','Run 8|1 km','Wall Balls|100 reps'],
+  wod:[], competicao:[] };
+async function admEvents(el){
+  el.innerHTML=`<div class="card"><h3>Novo evento</h3>
+   <label>Nome</label><input id="eN" placeholder="Murph Rapina 2027">
+   <div class="grid2"><div><label>Tipo</label><select id="eK">${['murph','hyrox','wod','competicao'].map(k=>`<option value="${k}">${kindLabel(k)}</option>`).join('')}</select></div><div><label>Data</label><input id="eD" type="date"></div></div>
+   <label>Local</label><input id="eL" placeholder="Rapina CT · Valinhos/SP">
+   <div class="grid3"><div><label>Divisões</label><input id="eDv" value="RX,Scaled"></div><div><label>Colete RX masc kg</label><input id="eVm" type="number" value="9"></div><div><label>Colete RX fem kg</label><input id="eVf" type="number" value="6"></div></div>
+   <label>CT organizador</label><select id="eG"><option value="">Aberto a todos</option>${S.gyms.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select>
+   <label>Exercícios / parciais (um por linha · nome|meta)</label><textarea id="eS">${PRESET.murph.join('\n')}</textarea>
+   <label>Descrição</label><input id="eDe">
+   <button class="block" style="margin-top:12px" onclick="admNewEvent()">Criar evento</button></div>
+   <h3>Eventos</h3>${S.events.map(e=>`<div class="card"><div class="row between"><div><b>${esc(e.name)}</b><div class="sub">${kindLabel(e.kind)} · ${fdate(e.event_date)} · ${(S.segments[e.id]||[]).length} exercícios · ${e.divisions.join('/')}</div></div>
+     <button class="sm danger" onclick="admDelEvent('${e.id}')">Apagar</button></div>
+     <div class="row wrapf" style="margin-top:10px"><select style="max-width:170px" onchange="admUpdEvent('${e.id}',{status:this.value})">${[['upcoming','Em breve'],['live','Acontecendo'],['finished','Encerrado']].map(([k,l])=>`<option value="${k}" ${e.status===k?'selected':''}>${l}</option>`).join('')}</select>
+     <button class="sm ${e.fantasy_open?'':'sec'}" onclick="admUpdEvent('${e.id}',{fantasy_open:${!e.fantasy_open}})">${e.fantasy_open?'Fechar mercado':'Abrir mercado'}</button></div></div>`).join('')}`;
+  $('#eK').onchange=e=>{ const k=e.target.value; $('#eS').value=PRESET[k].join('\n'); $('#eDv').value=k==='hyrox'?'Pro,Open':'RX,Scaled'; if(k!=='murph'){ $('#eVm').value=0; $('#eVf').value=0; } else { $('#eVm').value=9; $('#eVf').value=6; } };
+}
+async function admNewEvent(){
+  const name=$('#eN').value.trim(); if(!name) return toast('Nome do evento',true);
+  try{ const e=await q(sb.from('events').insert({name,slug:norm(name).replace(/[^a-z0-9]+/g,'-')+'-'+Date.now().toString(36),kind:$('#eK').value,event_date:$('#eD').value||null,location:$('#eL').value||null,description:$('#eDe').value||null,
+      gym_id:$('#eG').value||null,divisions:$('#eDv').value.split(',').map(s=>s.trim()).filter(Boolean),rx_vest_m:+$('#eVm').value||0,rx_vest_f:+$('#eVf').value||0}).select().single());
+    const segs=$('#eS').value.split('\n').map(s=>s.trim()).filter(Boolean).map((s,i)=>{ const [n,t]=s.split('|'); return {event_id:e.id,position:i+1,name:n.trim(),target:(t||'').trim()||null}; });
+    if(segs.length) await q(sb.from('event_segments').insert(segs));
+    toast('Evento criado'); await loadBase(); viewAdmin(); }catch(e){}
+}
+async function admUpdEvent(id,patch){ await q(sb.from('events').update(patch).eq('id',id)); await loadBase(); viewAdmin(); }
+async function admDelEvent(id){ if(!confirm('Apagar evento e todos os resultados/times dele?')) return; await q(sb.from('events').delete().eq('id',id)); S.cache={}; await loadBase(); viewAdmin(); }
+async function admAthletes(el){
+  const {data:ath}=await sb.from('athletes').select('*').order('full_name');
+  el.innerHTML=`<input id="aq" placeholder="🔎 Buscar atleta"><div class="row" style="margin:10px 0"><span class="small muted grow">${ath.length} atletas · ${ath.filter(a=>a.is_demo).length} demo · ${ath.filter(a=>a.user_id).length} com conta</span><button class="sm danger" onclick="admDelDemo()">Apagar atletas demo</button></div><div id="al" class="list"></div>`;
+  const draw=()=>{ const n=norm($('#aq').value); $('#al').innerHTML=ath.filter(a=>!n||norm(a.full_name).includes(n)).slice(0,150).map(a=>`<div class="item"><div class="av">${initials(a.full_name)}</div><div class="grow"><div class="name">${esc(a.full_name)}${a.is_demo?'<span class="tag">demo</span>':''}${a.user_id?'<span class="tag ok">conta</span>':''}</div><div class="sub">${esc(gymName(a.gym_id))} · ${a.sex||'?'} · ${a.birth_year||'—'}</div></div><button class="sm sec" onclick="admEditAth('${a.id}')">Editar</button></div>`).join(''); };
+  $('#aq').oninput=draw; draw(); A._ath=ath;
+}
+function admEditAth(id){ const a=A._ath.find(x=>x.id===id);
+  openModal(`<h3>Editar atleta</h3><label>Nome</label><input id="xN" value="${esc(a.full_name)}"><div class="grid3"><div><label>Sexo</label><select id="xS"><option ${a.sex==='M'?'selected':''}>M</option><option ${a.sex==='F'?'selected':''}>F</option></select></div><div><label>Ano</label><input id="xY" type="number" value="${a.birth_year||''}"></div><div><label>CT</label><select id="xG"><option value="">—</option>${S.gyms.map(g=>`<option value="${g.id}" ${a.gym_id===g.id?'selected':''}>${esc(g.name)}</option>`).join('')}</select></div></div>
+   <div class="grid2" style="margin-top:14px"><button onclick="admSaveAth('${id}')">Salvar</button><button class="danger" onclick="admDelAth('${id}')">Apagar</button></div>`); }
+async function admSaveAth(id){ await q(sb.from('athletes').update({full_name:$('#xN').value.trim(),sex:$('#xS').value,birth_year:+$('#xY').value||null,gym_id:$('#xG').value||null}).eq('id',id)); closeModal(); S.cache={}; toast('Salvo'); viewAdmin(); }
+async function admDelAth(id){ if(!confirm('Apagar atleta e resultados?')) return; await q(sb.from('athletes').delete().eq('id',id)); closeModal(); S.cache={}; viewAdmin(); }
+async function admDelDemo(){ if(!confirm('Apagar todos os atletas demo e seus resultados?')) return; await q(sb.from('athletes').delete().eq('is_demo',true)); S.cache={}; toast('Demo removido'); viewAdmin(); }
+async function admGyms(el){
+  el.innerHTML=`<div class="card"><h3>Novo CT</h3><div class="grid3"><input id="gN" placeholder="Nome"><input id="gC" placeholder="Cidade"><input id="gS" placeholder="UF" maxlength="2"></div><button class="block" style="margin-top:10px" onclick="admNewGym()">Adicionar CT</button></div>
+   <div class="list">${S.gyms.map(g=>`<div class="item"><div class="av" style="border-radius:12px">${initials(g.name)}</div><div class="grow"><input value="${esc(g.name)}" onchange="admUpdGym('${g.id}',{name:this.value})"><div class="sub" style="margin-top:4px">${esc(g.city||'')} ${esc(g.state||'')}</div></div><button class="sm danger" onclick="admDelGym('${g.id}')">×</button></div>`).join('')}</div>`;
+}
+async function admNewGym(){ const n=$('#gN').value.trim(); if(!n) return; await q(sb.from('gyms').insert({name:n,city:$('#gC').value||null,state:$('#gS').value.toUpperCase()||null})); await loadBase(); viewAdmin(); }
+async function admUpdGym(id,p){ await q(sb.from('gyms').update(p).eq('id',id)); await loadBase(); toast('CT atualizado'); }
+async function admDelGym(id){ if(!confirm('Apagar CT? Atletas ficam sem CT.')) return; await q(sb.from('gyms').delete().eq('id',id)); await loadBase(); viewAdmin(); }
+async function admSubs(el){
+  const [{data:subs},{data:ath},{data:adm}] = await Promise.all([sb.from('subscriptions').select('*').order('updated_at',{ascending:false}), sb.from('athletes').select('user_id,full_name,gym_id').not('user_id','is',null), sb.from('app_admins').select('user_id')]);
+  const name=Object.fromEntries(ath.map(a=>[a.user_id,a])); const admins=new Set(adm.map(a=>a.user_id)); const now=new Date();
+  const act=s=> s.status==='active'&&(!s.current_period_end||new Date(s.current_period_end)>=now) || s.status==='trial'&&new Date(s.trial_ends_at)>=now;
+  const paying=subs.filter(s=>s.status==='active'&&act(s)).length;
+  el.innerHTML=`<div class="grid3" style="margin-bottom:12px"><div class="stat"><div class="num">${subs.length}</div><div class="lbl">contas</div></div><div class="stat"><div class="num">${paying}</div><div class="lbl">pagantes</div></div><div class="stat"><div class="num">R$ ${(paying*4.99).toFixed(2).replace('.',',')}</div><div class="lbl">MRR</div></div></div>
+   <input id="sq" placeholder="🔎 Buscar por nome ou e-mail"><div id="sl" class="list" style="margin-top:10px"></div>`;
+  const draw=()=>{ const n=norm($('#sq').value); $('#sl').innerHTML=subs.filter(s=>!n||norm(s.email).includes(n)||norm(name[s.user_id]?.full_name).includes(n)).map(s=>{ const a=name[s.user_id]||{};
+    return `<div class="card"><div class="row between"><div class="grow"><div class="name">${esc(a.full_name||'—')} ${admins.has(s.user_id)?'<span class="tag rx">admin</span>':''}</div><div class="sub">${esc(s.email||'')} · ${esc(gymName(a.gym_id))}</div></div><span class="tag ${act(s)?'ok':'bad'}">${s.status}</span></div>
+     <div class="sub" style="margin:6px 0">${s.status==='trial'?'teste até '+fdt(s.trial_ends_at):'válida até '+fdt(s.current_period_end)}</div>
+     <div class="row wrapf"><button class="sm" onclick="admAct('${s.user_id}',1)">+1 mês</button><button class="sm sec" onclick="admAct('${s.user_id}',12)">+12 meses</button><button class="sm ghost" onclick="admCancel('${s.user_id}')">Cancelar</button>
+     ${admins.has(s.user_id)?'':`<button class="sm sec" onclick="admMakeAdmin('${s.user_id}')">Tornar admin</button>`}</div></div>`; }).join(''); };
+  $('#sq').oninput=draw; draw();
+}
+async function admAct(u,m){ await q(sb.rpc('admin_activate_sub',{p_user:u,p_months:m,p_note:'manual'})); toast('Assinatura ativada'); viewAdmin(); }
+async function admCancel(u){ if(!confirm('Cancelar assinatura?')) return; await q(sb.from('subscriptions').update({status:'canceled',updated_at:new Date().toISOString()}).eq('user_id',u)); viewAdmin(); }
+async function admMakeAdmin(u){ if(!confirm('Dar acesso de administrador?')) return; await q(sb.from('app_admins').insert({user_id:u})); toast('Admin adicionado'); viewAdmin(); }
+async function admChallenges(el){
+  const {data:chs}=await sb.from('challenges').select('*').order('ends_on',{ascending:false});
+  el.innerHTML=`<div class="card"><h3>Novo desafio</h3><label>Título</label><input id="cT"><label>Descrição</label><input id="cD">
+   <div class="grid3"><div><label>Início</label><input id="cS" type="date"></div><div><label>Fim</label><input id="cE" type="date"></div><div><label>Pontos</label><input id="cP" type="number" value="50"></div></div>
+   <div class="grid2"><div><label>CT</label><select id="cG"><option value="">Todos</option>${S.gyms.map(g=>`<option value="${g.id}">${esc(g.name)}</option>`).join('')}</select></div><div><label>O que o atleta informa</label><input id="cM" placeholder="tempo, reps, dias"></div></div>
+   <button class="block" style="margin-top:12px" onclick="admNewCh()">Criar desafio</button></div>
+   ${chs.map(c=>`<div class="item"><div class="grow"><div class="name">${esc(c.title)}</div><div class="sub">${fdate(c.starts_on)} – ${fdate(c.ends_on)} · ${c.points} pts · ${c.gym_id?esc(gymName(c.gym_id)):'todos'}</div></div><button class="sm danger" onclick="admDelCh('${c.id}')">×</button></div>`).join('')}`;
+}
+async function admNewCh(){ const t=$('#cT').value.trim(); if(!t) return; await q(sb.from('challenges').insert({title:t,description:$('#cD').value||null,starts_on:$('#cS').value||null,ends_on:$('#cE').value||null,points:+$('#cP').value||50,gym_id:$('#cG').value||null,metric:$('#cM').value||null})); viewAdmin(); }
+async function admDelCh(id){ if(!confirm('Apagar desafio?')) return; await q(sb.from('challenges').delete().eq('id',id)); viewAdmin(); }
+async function admConfig(el){
+  const k=[['app_name','Nome do app'],['price','Preço mensal (texto, ex. 4,99)'],['trial_days','Dias de teste grátis (texto exibido)'],['pix_key','Chave PIX para pagamento'],['payment_link','Link de pagamento/assinatura (Mercado Pago, Stripe…)'],['support_whatsapp','WhatsApp para comprovantes (com DDD)']];
+  el.innerHTML=`<div class="card">${k.map(([key,l])=>`<label>${l}</label><input data-k="${key}" value="${esc(S.settings[key]||'')}">`).join('')}<button class="block" style="margin-top:14px" onclick="admSaveCfg()">Salvar configurações</button></div>
+   <div class="card small muted">O preço cobrado e o período são controlados aqui e em <b>Assinaturas</b> (ativação manual após o PIX). Para cobrança automática recorrente, conecte um gateway (Mercado Pago / Stripe) com webhook que chame a função <code>admin_activate_sub</code>.</div>`;
+}
+async function admSaveCfg(){ const rows=[...document.querySelectorAll('[data-k]')].map(i=>({key:i.dataset.k,value:i.value.trim(),updated_at:new Date().toISOString()}));
+  await q(sb.from('app_settings').upsert(rows)); await loadBase(); toast('Configurações salvas'); }
+
+/* ---------- start ---------- */
+sb.auth.onAuthStateChange(async (ev)=>{ if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'||ev==='PASSWORD_RECOVERY'){ if(ev==='PASSWORD_RECOVERY'){ const p=prompt('Nova senha (mín. 6):'); if(p) { await sb.auth.updateUser({password:p}); toast('Senha alterada'); } } } });
+(async()=>{ await loadBase(); await loadMe(); route(); })();
+</script>
+</body>
+</html>
